@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>简易抽签小程序</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            padding: 25px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 28px;
+            margin-bottom: 8px;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1:after {
+            content: '';
+            position: absolute;
+            width: 70%;
+            height: 4px;
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            bottom: -8px;
+            left: 15%;
+            border-radius: 2px;
+        }
+        
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .options-section {
+            margin-bottom: 25px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            color: #3498db;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title i {
+            margin-right: 10px;
+        }
+        
+        .options-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .option {
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 18px 25px;
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            cursor: default;
+        }
+        
+        .option.selected {
+            background-color: #4cd964;
+            color: white;
+            border-color: #4cd964;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(76, 217, 100, 0.3);
+        }
+        
+        .draw-section {
+            background-color: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.05);
+        }
+        
+        .result-container {
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-label {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .result {
+            font-size: 40px;
+            font-weight: 700;
+            color: #e74c3c;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .draw-btn {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.3);
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .draw-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 25px rgba(106, 17, 203, 0.4);
+        }
+        
+        .draw-btn:active {
+            transform: translateY(1px);
+        }
+        
+        .draw-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .draw-btn i {
+            margin-right: 10px;
+            font-size: 22px;
+        }
+        
+        .history-section {
+            margin-top: 25px;
+        }
+        
+        .history-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .clear-history {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-history:hover {
+            background-color: #c0392b;
+        }
+        
+        .history-list {
+            max-height: 150px;
+            overflow-y: auto;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+        }
+        
+        .history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e9ecef;
+        }
+        
+        .history-item:last-child {
+            border-bottom: none;
+        }
+        
+        .history-result {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .history-time {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .empty-history {
+            text-align: center;
+            color: #95a5a6;
+            font-style: italic;
+            padding: 20px 0;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #7f8c8d;
+            font-size: 14px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+        
+        .spinning {
+            animation: spin 0.2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .pulse {
+            animation: pulse 0.5s ease-in-out 3;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        /* 响应式设计 */
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .option {
+                padding: 15px 20px;
+                font-size: 18px;
+                min-width: 100px;
+            }
+            
+            .result {
+                font-size: 32px;
+            }
+            
+            .draw-btn {
+                padding: 16px 30px;
+                font-size: 18px;
+            }
+        }
+        
+        @media (max-width: 400px) {
+            .options-container {
+                flex-direction: column;
+            }
+            
+            .option {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-random"></i> 简易抽签小程序</h1>
+            <p class="subtitle">从以下选项中随机抽取一个结果</p>
+        </header>
+        
+        <div class="options-section">
+            <h2 class="section-title"><i class="fas fa-list"></i> 抽签选项</h2>
+            <div class="options-container">
+                <div class="option" id="option1">短跑</div>
+                <div class="option" id="option2">跳绳</div>
+                <div class="option" id="option3">技巧</div>
+            </div>
+        </div>
+        
+        <div class="draw-section">
+            <div class="result-container">
+                <div class="result-label">抽签结果：</div>
+                <div class="result" id="result">等待抽签...</div>
+            </div>
+            
+            <button class="draw-btn" id="drawBtn">
+                <i class="fas fa-random"></i> 开始抽签
+            </button>
+        </div>
+        
+        <div class="history-section">
+            <div class="history-title">
+                <h2 class="section-title"><i class="fas fa-history"></i> 抽签历史</h2>
+                <button class="clear-history" id="clearHistoryBtn">清空历史</button>
+            </div>
+            <div class="history-list" id="historyList">
+                <!-- 历史记录将通过JavaScript动态添加 -->
+                <div class="empty-history">暂无抽签历史记录</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>简易抽签小程序 &copy; 2023 | 选项：短跑，跳绳，技巧</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 抽签选项
+            const options = ['短跑', '跳绳', '技巧'];
+            
+            // 获取DOM元素
+            const resultElement = document.getElementById('result');
+            const drawButton = document.getElementById('drawBtn');
+            const clearHistoryButton = document.getElementById('clearHistoryBtn');
+            const historyList = document.getElementById('historyList');
+            const optionElements = [
+                document.getElementById('option1'),
+                document.getElementById('option2'),
+                document.getElementById('option3')
+            ];
+            
+            // 抽签历史记录
+            let drawHistory = JSON.parse(localStorage.getItem('drawHistory')) || [];
+            
+            // 初始化选项显示
+            optionElements.forEach((element, index) => {
+                element.textContent = options[index];
+            });
+            
+            // 初始化历史记录显示
+            updateHistoryDisplay();
+            
+            // 抽签功能
+            drawButton.addEventListener('click', function() {
+                // 禁用按钮防止重复点击
+                drawButton.disabled = true;
+                drawButton.innerHTML = '<i class="fas fa-spinner spinning"></i> 抽签中...';
+                
+                // 清除之前的选择
+                optionElements.forEach(option => option.classList.remove('selected'));
+                resultElement.textContent = '';
+                
+                // 模拟抽签过程
+                let spins = 0;
+                const maxSpins = 20;
+                const spinInterval = setInterval(() => {
+                    // 随机显示一个选项
+                    const randomIndex = Math.floor(Math.random() * options.length);
+                    resultElement.textContent = options[randomIndex];
+                    
+                    // 高亮显示当前随机选项
+                    optionElements.forEach((option, index) => {
+                        if (index === randomIndex) {
+                            option.classList.add('selected');
+                        } else {
+                            option.classList.remove('selected');
+                        }
+                    });
+                    
+                    spins++;
+                    
+                    // 停止抽签
+                    if (spins >= maxSpins) {
+                        clearInterval(spinInterval);
+                        
+                        // 确定最终结果
+                        const finalIndex = Math.floor(Math.random() * options.length);
+                        const finalResult = options[finalIndex];
+                        
+                        // 显示最终结果
+                        setTimeout(() => {
+                            resultElement.textContent = finalResult;
+                            resultElement.classList.add('pulse');
+                            
+                            // 高亮最终选项
+                            optionElements.forEach((option, index) => {
+                                if (index === finalIndex) {
+                                    option.classList.add('selected');
+                                } else {
+                                    option.classList.remove('selected');
+                                }
+                            });
+                            
+                            // 启用按钮
+                            setTimeout(() => {
+                                drawButton.disabled = false;
+                                drawButton.innerHTML = '<i class="fas fa-random"></i> 开始抽签';
+                                resultElement.classList.remove('pulse');
+                            }, 1000);
+                            
+                            // 保存到历史记录
+                            saveToHistory(finalResult);
+                        }, 300);
+                    }
+                }, 100);
+            });
+            
+            // 保存抽签结果到历史记录
+            function saveToHistory(result) {
+                const drawRecord = {
+                    result: result,
+                    time: new Date().toLocaleString('zh-CN')
+                };
+                
+                drawHistory.unshift(drawRecord); // 添加到开头
+                
+                // 只保留最近10条记录
+                if (drawHistory.length > 10) {
+                    drawHistory = drawHistory.slice(0, 10);
+                }
+                
+                // 保存到本地存储
+                localStorage.setItem('drawHistory', JSON.stringify(drawHistory));
+                
+                // 更新历史记录显示
+                updateHistoryDisplay();
+            }
+            
+            // 更新历史记录显示
+            function updateHistoryDisplay() {
+                // 清空当前显示
+                historyList.innerHTML = '';
+                
+                if (drawHistory.length === 0) {
+                    historyList.innerHTML = '<div class="empty-history">暂无抽签历史记录</div>';
+                    return;
+                }
+                
+                // 添加历史记录
+                drawHistory.forEach(record => {
+                    const historyItem = document.createElement('div');
+                    historyItem.className = 'history-item';
+                    historyItem.innerHTML = `
+                        <span class="history-result">${record.result}</span>
+                        <span class="history-time">${record.time}</span>
+                    `;
+                    historyList.appendChild(historyItem);
+                });
+            }
+            
+            // 清空历史记录
+            clearHistoryButton.addEventListener('click', function() {
+                if (drawHistory.length === 0) return;
+                
+                if (confirm('确定要清空所有抽签历史记录吗？')) {
+                    drawHistory = [];
+                    localStorage.removeItem('drawHistory');
+                    updateHistoryDisplay();
+                }
+            });
+            
+            // 添加键盘快捷键支持
+            document.addEventListener('keydown', function(event) {
+                // 按空格键或回车键触发抽签
+                if ((event.code === 'Space' || event.code === 'Enter') && !drawButton.disabled) {
+                    event.preventDefault();
+                    drawButton.click();
+                }
+            });
+            
+            // 添加触摸反馈
+            drawButton.addEventListener('touchstart', function() {
+                if (!drawButton.disabled) {
+                    this.style.transform = 'translateY(1px)';
+                }
+            });
+            
+            drawButton.addEventListener('touchend', function() {
+                if (!drawButton.disabled) {
+                    this.style.transform = 'translateY(0)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
